@@ -1,0 +1,128 @@
+/* Isolated rendered Clip Tracker checks. Uses synthetic records and mocked APIs. */
+const fs=require('fs'),path=require('path'),assert=require('assert/strict');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'..');
+const output=process.env.IRIS_BROWSER_OUTPUT || fs.mkdtempSync(path.join(require('os').tmpdir(),'iris-tracker-test-'));
+const clips=[];
+function add(id,song_id,title,artist,start,end,video=true,status='cut',version='V1') {
+ const code='c'+String(id).padStart(4,'0');
+ const mark=v=>`${Math.floor(v/60)}m${String(Math.floor(v%60)).padStart(2,'0')}s`;
+ clips.push({id,song_id,title,artist,version,code,name:`${title} — ${artist} ${mark(start)}-${mark(end)}`,start,end,length:end-start,status,updated_at:`2026-10-09 12:${String(id).padStart(2,'0')}:00`,files:video?[{name:`${code}_FINAL.mp4`,kind:'video',matches:true,size:1000}]:[],posts:{},in_library:status!=='draft',folder_exists:status!=='draft',audio:status!=='draft',video,lyrics_file:true,lyrics_timed:true,ready:status==='ready',stale:false,overdue:false,notes:'',folder:'X:/test clips'});
+}
+add(18,1,'The Monster in the Mirror','Protest V',0,22,false);
+add(17,1,'The Monster in the Mirror','Protest V',181,201,false);
+add(16,1,'The Monster in the Mirror','Protest V',124,139,false);
+add(15,1,'The Monster in the Mirror','Protest V',92,113);
+add(14,1,'The Monster in the Mirror','Protest V',43,60);
+add(11,1,'The Monster in the Mirror','Protest V',61,82);
+add(13,2,'Had to Believe It First','Stillwater Pace',69,95);
+add(12,3,'Midnight Slide Talk','Stillwater Pace',28,46);
+add(10,4,'Kings Don’t Bleed','Protest V',48,71);
+add(9,5,'The One Who Pulls the Pin','Protest V',65,88);
+add(8,6,'Crown Me in the Morning','Stillwater Pace',45,69);
+add(7,7,'The Summons','Stillwater Pace',37,58);
+add(6,8,'Echelon','Stillwater Pace',74,93);
+add(5,9,'The Monster in the Mirror','Protest V',6,20,false,'draft','V2');
+add(4,10,'Another Morning','Stillwater Pace',32,50,false,'draft');
+add(3,11,'Second Wind','Stillwater Pace',3,20,false,'draft');
+add(2,12,'One More Try','Protest V',16,38);
+add(1,13,'Glass Houses','Protest V',18,42);
+clips.find(c=>c.id===15).posts.youtube={state:'scheduled',scheduled_at:'2026-10-12T18:30'};
+clips.find(c=>c.id===15).status='scheduled';
+clips.find(c=>c.id===13).posts.x={state:'posted',posted_at:'2026-10-08T09:00',url:'https://example.com/post'};
+clips.find(c=>c.id===13).status='posted';
+const css=['iris/iris.css','iris/studio.css','iris/studio-browser.css','iris/clips.css'].map(f=>fs.readFileSync(path.join(root,'static',f),'utf8')).join('\n');
+const scripts=['covers.js','studio.js','studio-browser.js','studio-lyrics.js','studio-timeline.js','clips.js','clips-video-versions.js','clips-gallery.js','clips-autosave.js'].map(f=>fs.readFileSync(path.join(root,'static/js',f),'utf8')).join('\n');
+const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><button id="launch">Iris</button><script>const audioEl=new Audio();const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const api=async(url,options)=>{const r=await fetch(url,options);if(!r.ok)throw Error('request failed');return r.json()};const distroKidLyrics=s=>s;${scripts}</script></body></html>`;
+(async()=>{
+ const browser=await chromium.launch(require('./_browser.cjs')());
+ try {
+ const page=await browser.newPage({viewport:{width:1420,height:920}}),errors=[],writes=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('http://iris.test/**',async route=>{
+   const request=route.request(),url=new URL(request.url());
+   if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:html});
+   if(url.pathname==='/api/clips')return route.fulfill({json:{clips,root:'X:/Clips Library',root_exists:true}});
+   if(url.pathname==='/api/studio/projects')return route.fulfill({json:{projects:clips.map(c=>({...c,fingerprint:'a',lyrics:[]}))}});
+   if(url.pathname.startsWith('/api/studio/songs/')){const id=+url.pathname.split('/').pop(),c=clips.find(c=>c.song_id===id);return route.fulfill({json:{song:{id,title:c.title,assigned_artist:c.artist,version:c.version,lyrics:'Sample lyric'},fingerprint:'a',duration:240,peaks:Array.from({length:600},(_,i)=>.4+Math.sin(i*.2)*.3)}});}
+   if(url.pathname.startsWith('/fonts/'))return route.fulfill({contentType:'font/woff2',body:fs.readFileSync(path.join(root,'static/iris',url.pathname))});
+   if(request.method()!=='GET') {
+     writes.push(url.pathname);
+     const id=+url.pathname.split('/')[3],clip=clips.find(c=>c.id===id),data=request.postDataJSON() || {};
+     if(url.pathname.endsWith('/posts/x')) {clip.posts.x={state:'posted',posted_at:data.posted_at,url:data.url || ''};clip.status='posted';}
+     else if(clip) Object.assign(clip,data);
+     return route.fulfill({json:clip?{clip}:{ok:true}});
+   }
+   return route.fulfill({status:404,body:''});
+ });
+ await page.goto('http://iris.test');if(errors.length)throw Error(errors.join('\n'));await page.evaluate(()=>openClipsVideos());
+ await page.waitForSelector('.clips-gallery-song');
+ assert.equal(await page.evaluate(()=>CLIPS.view),'videos','Videos opens its dedicated gallery');
+ await page.locator('#clipsView-list').click();
+ await page.waitForSelector('.clips-song-button');
+ assert.equal(await page.locator('.clips-song-button').count(),10,'Videos opens the song list with only video clips');
+ assert.equal(await page.locator('#clipsVideoOnly').getAttribute('aria-pressed'),'true');
+ await page.locator('#clipsVideoOnly').click();
+ await page.waitForSelector('.clips-song-button');
+ assert.equal(await page.locator('.clips-song-button').count(),13);
+ assert.equal(await page.locator('.clips-song-table tbody tr').count(),6,'six cuts are grouped under one song');
+ assert.equal(await page.locator('.clips-song-table tbody tr').first().locator('td').first().innerText(),'Clip c0018');
+ await page.locator('.clips-song-clip').filter({hasText:'c0015'}).click();
+ await page.locator('.clips-detail-close').click();
+ assert.equal(await page.getByRole('button',{name:'Details',exact:true}).count(),0);
+ assert.equal(await page.getByRole('button',{name:'Posting details',exact:true}).count(),0);
+ await page.locator('.clips-song-table tbody tr').filter({hasText:'c0017'}).locator('td').nth(1).click();
+ assert.equal(await page.evaluate(()=>CLIPS.id),17,'clicking the section cell opens details');
+ await page.locator('.clips-detail-close').click();
+ await page.locator('.clips-song-clip').filter({hasText:'c0015'}).press('Enter');
+ assert.equal(await page.evaluate(()=>CLIPS.id),15,'clip name retains keyboard access');
+ await page.locator('.clips-detail-close').click();
+ await page.locator('.clips-selected-card').press('Enter');
+ assert.equal(await page.evaluate(()=>CLIPS.id),15,'selected tile is keyboard accessible');
+ await page.locator('.clips-detail-close').click();
+ await page.screenshot({path:path.join(output,'iris-clip-tracker-organized.png'),fullPage:true});
+ assert.equal(await page.locator('.clips-song-button').filter({hasText:'The Monster in the Mirror'}).count(),2,'versions remain distinct');
+ await page.locator('#clipsSearch').fill('c0017');assert.equal(await page.locator('.clips-song-button').count(),1);assert.equal(await page.locator('.clips-song-table tbody tr').count(),1);
+ assert.match(await page.locator('.clips-song-heading').innerText(),/1 of 6/);
+ await page.locator('#clipsSearch').fill('');
+ await page.locator('.clips-artist').filter({hasText:'Stillwater Pace'}).click();assert.equal(await page.locator('.clips-song-button').count(),7);
+ await page.locator('.clips-artist').filter({hasText:'Stillwater Pace'}).click();
+ await page.locator('#clipsPlatform').selectOption('posted:x');assert.equal(await page.locator('.clips-song-button').count(),1);
+ await page.locator('#clipsPlatform').selectOption('all');
+ await page.locator('.clips-count').filter({hasText:/^Scheduled/}).click();assert.equal(await page.locator('.clips-song-table tbody tr').count(),1);
+ await page.locator('.clips-count').filter({hasText:/^Scheduled/}).click();
+ await page.locator('[aria-label="Sort songs"]').selectOption('title');assert.match(await page.locator('.clips-song-button').first().innerText(),/Another Morning/);
+ await page.locator('.clips-song-button').filter({hasText:'The Monster in the Mirror'}).first().click();
+ await page.locator('#clipsSort').selectOption('duration');assert.equal(await page.locator('.clips-song-clip').first().innerText(),'Clip c0018');
+ await page.locator('#clipsSort').selectOption('recent');assert.equal(await page.locator('.clips-song-clip').first().innerText(),'Clip c0018');
+ await page.locator('#clipsSort').selectOption('position');assert.equal(await page.locator('.clips-song-clip').first().innerText(),'Clip c0018');
+ await page.locator('.clips-song-clip').filter({hasText:'c0015'}).click();
+ assert.equal(await page.locator('#clipsDetail').isVisible(),true);
+ await page.locator('.clips-detail-close').click();
+ await page.locator('.clips-selected-card h3').click();
+ assert.equal(await page.locator('#clipsDetail').isVisible(),true);
+ assert.match(await page.locator('#clipsDetail').innerText(),/c0015/);
+ await page.locator('#clipsPlat-x>summary').click();
+ await page.locator('#clipsPlat-x').getByRole('button',{name:'Scheduled',exact:true}).click();await page.locator('#clipsPosted-x').fill('2026-10-09T12:00');
+ await page.waitForFunction(()=>clipById(15).posts.x?.state==='posted' && !clipsAutoEntry('post','x').dirty);
+ await page.locator('.clips-detail-close').click();assert.match(await page.locator('.clips-selected-platforms').innerText(),/X ✓/);
+ await page.getByRole('button',{name:'Watch video',exact:true}).click();assert.equal(await page.locator('#clipsDetail video').count(),1);await page.locator('.clips-detail-close').click();
+ await page.locator('#clipsView-calendar').click();assert.equal(await page.locator('.clips-cal').count(),1);assert.equal(await page.locator('.clips-organizer').count(),0);
+ await page.locator('#clipsView-list').click();assert.equal(await page.locator('.clips-organizer').count(),1);assert.match(await page.locator('.clips-selected-card').innerText(),/c0015/);
+ await page.evaluate(()=>openClips(13));assert.equal(await page.evaluate(()=>CLIPS.songId),2,'focus from Studio follows the target song');assert.equal(await page.locator('#clipsDetail').isVisible(),true);await page.locator('.clips-detail-close').click();
+ await page.getByRole('button',{name:'Open in Studio',exact:true}).click();await page.waitForFunction(()=>STUDIO.song?.id===2 && STUDIO.id===13);
+ assert.equal(await page.locator('#clipsPanel').count(),0);await page.evaluate(()=>openClips());await page.waitForSelector('.clips-song-button');
+ await page.locator('.clips-song-button').filter({hasText:'The Monster in the Mirror'}).first().click();
+ await page.getByRole('button',{name:'New clip',exact:true}).click();await page.waitForFunction(()=>STUDIO.song?.id===1 && STUDIO.id===null);
+ await page.evaluate(()=>openClips());await page.waitForSelector('.clips-song-button');
+ await page.locator('#clipsSearch').fill('no matching clips');assert.equal(await page.locator('.clips-song-button').count(),0);assert.match(await page.locator('#clipsBody').innerText(),/No clips match/);await page.locator('#clipsSearch').fill('');
+ await page.setViewportSize({width:700,height:900});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.screenshot({path:path.join(output,'iris-clip-tracker-narrow.png'),fullPage:true});
+ await page.evaluate(()=>{CLIPS.clips=[];clipsRender();});assert.match(await page.locator('#clipsBody').innerText(),/No clips yet/);
+ await page.getByRole('button',{name:'Back to Iris',exact:true}).click();assert.equal(await page.locator('#clipsPanel').count(),0);
+ assert.deepEqual(errors,[]);
+ assert.ok(writes.length>=1);assert.ok(writes.every(path=>path==='/api/clips/15/posts/x'),'only the changed platform autosaves; browsing does not');
+ console.log('PASS: Clip Tracker song grouping, versions, search, artist/status/platform filters, song/clip sorts, details, platform save, video Watch, calendar, focus from Studio, edit/new-clip routing, no matches, empty library, narrow layout and close. No page errors; no live data accessed.');
+ } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

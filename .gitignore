@@ -1,0 +1,70 @@
+# Local config and secrets
+.env
+.env.*
+!.env.example
+
+# Databases and live data
+studio.db
+library_clean.db
+suno_clips.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.bak
+*.bak-*
+
+# Python / virtualenvs
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Media, uploads, and local libraries (app assets under static/ are tracked)
+audio-library/
+audio-masters/
+audio-backups/
+clips/
+uploads/
+media/
+suno_timing/
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.wma
+*.aiff
+*.aif
+*.mp4
+*.mov
+*.mkv
+*.webm
+
+# Logs and runtime
+*.log
+iris-launch.log
+iris-loudness.log
+debug.log
+*.lock
+
+# Generated / local-only
+exports/
+reports/
+backups/
+_archive/
+.iris-test-tmp/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.lnk

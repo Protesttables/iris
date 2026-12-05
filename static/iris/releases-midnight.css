@@ -1,0 +1,112 @@
+/* Midnight Studio Releases: a minimal list beside the working calendar. */
+#releasePanel.i-releases {
+  --i-bg:#0b111b; --i-card:#131d2b; --i-fg:#edf3fc; --i-muted:#b0c0d5;
+  --i-dim:#99abc2; --i-cyan:#8fc7ff; --i-line-2:#34475e;
+  padding:14px 20px 16px; background:#0b111b; min-height:0; overflow:hidden; gap:8px;
+}
+#releasePanel .i-rel-head { flex:none; gap:12px; margin-bottom:12px; border-color:#29384c; }
+#releasePanel .i-tabs .release-tab { font-family:var(--i-text); border-radius:6px; font-size:13px; }
+#releasePanel .i-tabs .release-tab.active { background:#203d57; color:#e1f0ff; border-color:#41698d; }
+#releasePanel .i-btn-ghost { color:#d8e6f6; background:#172537; border:1px solid #354b65; border-radius:6px; }
+#releasePanel #releaseCalendarBtn { display:none; }
+#releasePanel #releaseWorkspace { flex:1; min-height:0; display:grid; grid-template-columns:clamp(250px,21vw,350px) minmax(0,1fr); gap:16px; }
+#releasePanel .release-minimal-list { min-height:0; display:flex; flex-direction:column; border-right:1px solid #293b50; padding-right:12px; }
+#releasePanel .release-minimal-list > header { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:40px; margin-bottom:5px; flex:none; }
+#releasePanel .release-minimal-list h2 { font-family:var(--i-text); font-size:15px; font-weight:650; margin:0; }
+#releasePanel #releaseListToggle { width:29px; height:29px; padding:4px; display:grid; place-items:center; }
+#releasePanel #releaseListToggle svg { width:18px; height:18px; }
+#releasePanel .release-minimal-content { overflow:auto; min-height:0; scrollbar-width:thin; }
+#releasePanel .release-list-scope { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+#releasePanel .release-list-options, #releasePanel .release-artist-filter { display:flex; align-items:center; gap:7px; color:#99abc2; font-size:11px; }
+#releasePanel .release-list-options { margin:0 0 0 auto; min-width:0; }
+#releasePanel :is(.release-list-options,.release-artist-filter) select { min-width:0; max-width:180px; height:30px; border:1px solid #354b65; border-radius:5px; padding:3px 7px; color:#d8e6f6; background:#142133; font:inherit; color-scheme:dark; }
+#releasePanel .release-list-options select { flex:1; }
+#releasePanel .release-minimal-list > header .release-list-options select { width:100%; max-width:112px; background:transparent; border-color:transparent; padding:3px; }
+#releasePanel .i-rel-head .i-rel-actions { flex-wrap:wrap; }
+#releasePanel .release-minimal-row { display:flex; width:100%; align-items:center; gap:8px; height:34px; padding:4px 7px; border:0; border-radius:4px; background:transparent; color:#e4edf9; font:inherit; font-size:14px; text-align:left; cursor:pointer; }
+#releasePanel .release-minimal-row:hover { background:#1c3149; }
+#releasePanel .release-list-entry, #releasePanel .release-month-entry { position:relative; min-width:0; }
+#releasePanel .release-list-entry.selected { border-radius:4px; background:#203c57; }
+#releasePanel .release-list-entry.selected .release-minimal-row { padding-right:33px; }
+#releasePanel .release-selection-more { position:absolute; right:4px; top:4px; width:24px; height:24px; padding:3px; display:grid; place-items:center; border:0; border-radius:4px; background:#14283f; color:#dcecff; cursor:pointer; }
+#releasePanel .release-selection-more svg { width:16px; height:16px; }
+#releasePanel .release-month-entry.selected .release-month-song { border-color:#8fc7ff; box-shadow:0 0 0 1px #8fc7ff55; padding-right:29px; }
+.release-workspace-menu { position:fixed; z-index:15000; width:250px; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); overflow:auto; padding:5px; border:1px solid #49617e; border-radius:7px; background:#152235; box-shadow:0 12px 35px #0008; color:#e5effd; }
+.release-workspace-menu > button { display:block; width:100%; border:0; border-radius:4px; padding:9px 10px; background:transparent; color:inherit; font:13px var(--i-text); text-align:left; cursor:pointer; }
+.release-workspace-menu > button:hover, .release-workspace-menu > button:focus-visible { background:#284762; outline:0; }
+.release-workspace-menu > button.danger { color:#ffacb9; border-top:1px solid #34475e; margin-top:4px; }
+#releasePanel .release-minimal-row i, #releasePanel .release-month-song i { flex:none; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--artist); }
+#releasePanel .release-minimal-row > span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#releasePanel .release-minimal-row time { flex:none; font-size:12px; color:#a8bed8; }
+#releasePanel .release-minimal-content details { border-top:1px solid #293b50; margin-top:10px; }
+#releasePanel .release-minimal-content summary { cursor:pointer; padding:10px 6px; font-size:12px; color:#bdcee4; }
+#releasePanel .release-list-empty { font-size:12px; line-height:1.5; color:#99abc2; padding:10px 6px; }
+#releasePanel .release-month { min-width:0; min-height:0; display:flex; flex-direction:column; }
+#releasePanel .release-month > header { flex:none; margin-bottom:12px; min-height:40px; }
+#releasePanel .release-month nav { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+#releasePanel .release-month h2 { margin:0; font-family:var(--i-text); font-size:23px; font-weight:650; letter-spacing:-.025em; }
+#releasePanel .release-month nav button { height:32px; min-height:32px; padding:4px 12px; }
+#releasePanel .release-month-scroll { flex:1; min-height:0; overflow:auto; border:1px solid #34475e; border-radius:7px; }
+#releasePanel .release-month-grid { height:100%; min-height:calc(38px + var(--release-weeks) * 124px); display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); grid-template-rows:38px repeat(var(--release-weeks),minmax(0,1fr)); gap:1px; background:#29394e; }
+#releasePanel .release-month-weekday { background:#192536; color:#bdcfe6; font-size:14px; padding:9px; }
+#releasePanel .release-month-day { min-width:0; min-height:0; padding:5px; background:#101925; display:flex; flex-direction:column; }
+#releasePanel .release-month-day.other { background:#0c1420; }
+#releasePanel .release-month-day > time { font-size:14px; color:#b9cbe2; flex:none; }
+#releasePanel .release-month-day.other > time { color:#71849e; }
+#releasePanel .release-month-day.today { box-shadow:inset 0 0 0 1px #8fc7ff; }
+#releasePanel .release-month-items { display:grid; gap:4px; margin-top:5px; flex:1; min-height:0; align-content:start; overflow:auto; scrollbar-width:thin; }
+#releasePanel .release-month-song { display:grid; gap:2px; width:100%; padding:5px; border:1px solid color-mix(in srgb,var(--artist) 40%,#34475e); border-left:3px solid var(--artist); border-radius:5px; background:color-mix(in srgb,var(--artist) 17%,#172334); color:#edf3fc; text-align:left; cursor:pointer; }
+#releasePanel .release-month-song strong { font:600 13px/1.3 var(--i-text); overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#releasePanel .release-month-song small { display:flex; align-items:center; gap:5px; font-size:11px; line-height:12px; color:#b7cae3; }
+#releasePanel .release-minimal-row.is-out { background:#15352c; box-shadow:inset 2px 0 #6bd5a1; }
+#releasePanel .release-minimal-row.is-out:hover { background:#1d4639; }
+#releasePanel .release-month-song.is-out { background:#15352c; border-color:#427f67; border-left-color:var(--artist); }
+#releasePanel .release-month-song.is-out:hover { background:#1d4639; }
+#releasePanel .release-out-mark { flex:none; display:inline-block; padding:1px 4px; border:1px solid #4c9575; border-radius:4px; color:#9debc0; font:600 10px/14px var(--i-text); white-space:nowrap; }
+#releasePanel .release-month-song .release-out-mark { margin-left:auto; }
+#releasePanel .release-list-entry.selected .release-minimal-row.is-out { box-shadow:inset 2px 0 #6bd5a1,inset 0 0 0 1px #8fc7ff; }
+#releasePanel .release-legacy-tools { flex:none; margin-top:4px; border-top:1px solid #293b50; }
+#releasePanel .release-legacy-tools > summary { padding:6px 2px; font-size:11px; color:#99abc2; cursor:pointer; }
+#releasePanel .release-legacy-tools[open] { flex:1; min-height:200px; overflow:auto; }
+#releasePanel .release-legacy-tools .i-rel-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:20px; }
+#releasePanel #releaseWorkspace.list-collapsed { grid-template-columns:30px minmax(0,1fr); }
+#releasePanel .list-collapsed .release-minimal-list { padding-right:0; border:0; }
+#releasePanel .list-collapsed .release-minimal-list h2, #releasePanel .list-collapsed .release-minimal-content { display:none; }
+#releasePanel .list-collapsed .release-list-options { display:none; }
+#releasePanel :is(button,summary):focus-visible { outline:2px solid #9acfff; outline-offset:2px; }
+#releasePanel.i-releases .i-rel-head { display:flex; justify-content:flex-start; gap:12px; padding-bottom:12px; margin-bottom:0; }
+#releasePanel .release-main-search { width:clamp(190px,23vw,310px); height:34px; border:1px solid #354b65; border-radius:6px; background:#142133; padding:0 10px; }
+#releasePanel .release-main-search input { font-size:13px; }
+#releasePanel.i-releases .i-rel-head .i-rel-actions { margin-left:auto; gap:7px; width:auto; }
+#releasePanel #releaseAddBtn { white-space:nowrap; min-height:34px; height:34px; background:linear-gradient(180deg,#315c80,#254560); border:1px solid #537fa4; border-radius:6px; color:#eef7ff; box-shadow:none; }
+#releasePanel #releaseToolsBtn { height:34px; width:34px; background:#172537; border:1px solid #354b65; color:#d8e6f6; }
+#releasePanel .release-legacy-tools > .i-runway { padding:10px 0; margin:0; flex-wrap:wrap; }
+@media(max-width:1050px) {
+  #releasePanel #releaseWorkspace { grid-template-columns:230px minmax(0,1fr); }
+  #releasePanel .i-rel-head .i-rel-actions { flex-wrap:wrap; }
+  #releasePanel .release-minimal-list > header { flex-wrap:wrap; }
+  #releasePanel .release-minimal-list > header .release-list-options { order:3; flex-basis:100%; margin:0; }
+  #releasePanel .release-minimal-list > header .release-list-options select { max-width:100%; }
+}
+@media(max-width:700px) {
+  #releasePanel.i-releases { padding:10px 12px; }
+  #releasePanel #releaseWorkspace { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); gap:12px; }
+  #releasePanel .release-minimal-list { max-height:195px; border-right:0; border-bottom:1px solid #293b50; padding:0 0 7px; }
+  #releasePanel .release-minimal-list > header { flex-wrap:nowrap; }
+  #releasePanel .release-minimal-list > header .release-list-options { order:0; flex-basis:auto; margin-left:auto; }
+  #releasePanel #releaseWorkspace.list-collapsed { grid-template-columns:minmax(0,1fr); grid-template-rows:30px minmax(0,1fr); }
+  #releasePanel .list-collapsed .release-minimal-list { padding:0; border:0; }
+  #releasePanel .list-collapsed .release-minimal-list > header { min-height:30px; margin:0; }
+  #releasePanel .release-month-grid { min-width:650px; }
+  #releasePanel .release-month h2 { font-size:19px; }
+  #releasePanel .release-month nav { gap:6px; }
+  #releasePanel .release-legacy-tools .i-rel-grid { grid-template-columns:1fr; }
+  #releasePanel .release-main-search { flex:1 1 200px; width:auto; min-width:0; }
+  #releasePanel #releaseTabs { flex-wrap:wrap; gap:5px; }
+  #releasePanel .i-tabs .release-tab { min-height:30px; padding:5px 8px; }
+  #releasePanel.i-releases .i-rel-head .i-rel-actions { margin-left:auto; }
+}
+@media(max-height:650px) {
+  #releasePanel.i-releases { overflow:auto; }
+  #releasePanel #releaseWorkspace { min-height:300px; flex-shrink:0; }
+}

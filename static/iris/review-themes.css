@@ -1,0 +1,183 @@
+/* Review's listening room. All colors and scenery are scoped to this workspace;
+   artist assignment, decision colors, and the shared navigation keep their owners. */
+body.review-open {
+  --review-pv-artist:#aa7188;
+  --review-accent:#efdbb6;
+  --review-rgb:239,219,182;
+  --review-panel:20,18,15;
+  --review-background:url('review-backgrounds/neutral.webp');
+}
+body.review-open[data-review-theme="sp"] {
+  --review-accent:#00d7ed; --review-rgb:0,215,237; --review-panel:3,17,25;
+  --review-background:url('review-backgrounds/sp.webp');
+}
+body.review-open[data-review-theme="pv"] {
+  --review-accent:var(--review-pv-artist); --review-rgb:170,113,136; --review-panel:25,26,32;
+  --review-background:url('review-backgrounds/pv.webp?v=clouds-20261027');
+}
+body.review-open[data-review-theme="av"] {
+  --review-accent:#c494f2; --review-rgb:196,148,242; --review-panel:24,15,36;
+  --review-background:url('review-backgrounds/av.webp');
+}
+body.review-open::before {
+  content:''; display:block; position:fixed; inset:0; pointer-events:none;
+  background-image:linear-gradient(#04060b20,#04060b48),var(--review-background);
+  background-size:cover; background-position:center;
+}
+body.review-open .app { background:transparent; }
+body.review-open .sidebar.i-masthead {
+  background:rgba(var(--review-panel),.78); backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(var(--review-rgb),.2);
+}
+body.review-open .i-masthead #libraryModeBtn.active {
+  color:var(--review-accent); border-color:rgba(var(--review-rgb),.6);
+  background:rgba(var(--review-rgb),.12); box-shadow:0 0 18px rgba(var(--review-rgb),.13);
+}
+body.review-open #reviewPanel.i-review { padding:18px 24px 0; background:transparent; }
+body.review-open #reviewPanel .review-queue-content { width:100%; max-width:1840px; }
+body.review-open .i-rv-page { max-width:none; padding:0; }
+body.review-open .i-rv-workspace {
+  grid-template-columns:210px minmax(0,1fr); gap:18px; margin:0; align-items:start;
+}
+body.review-open :is(.i-rv-left,.i-rv-workspace > .i-rv,.i-rv-side) {
+  border:1px solid rgba(var(--review-rgb),.3); border-radius:12px;
+  background:rgba(var(--review-panel),.86); box-shadow:0 12px 36px #0006,inset 0 1px #ffffff06;
+  backdrop-filter:blur(12px);
+}
+body.review-open .i-rv-left { padding:16px 12px 12px; min-width:0; }
+body.review-open .i-rv-page-heading { margin:0 0 12px; padding:0; gap:5px; }
+body.review-open .i-rv-page-heading .i-eyebrow { display:none; }
+body.review-open .i-rv-page-heading h1 { font:500 24px/1.1 var(--i-display); letter-spacing:-.02em; margin:0 0 6px; }
+body.review-open .i-rv-page-heading p { font-size:11px; margin:0; color:#c8c4ca; }
+body.review-open .i-review-help-button { width:24px; height:24px; font-size:13px; background:transparent; color:var(--review-accent); border-color:rgba(var(--review-rgb),.4); box-shadow:none; }
+body.review-open .i-rv-primary-tabs { gap:4px; margin:0; padding:0 0 13px; border-bottom:1px solid #ffffff18; flex-wrap:wrap; }
+body.review-open .i-rv-primary-tabs button { min-height:30px; padding:6px 8px; font-size:10px; border-radius:5px; }
+body.review-open .i-rv-primary-tabs button.on { background:var(--review-accent); color:#101015; }
+body.review-open .i-rv-left .i-rv-nearby { border:0; border-radius:0; background:none; box-shadow:none; padding:14px 0 0; }
+body.review-open .i-rv-nearby h3 { font-size:10px; letter-spacing:.04em; color:#e6dfe5; }
+body.review-open .i-rv-nearby-scroll { height:490px; max-height:calc(100dvh - 230px); scrollbar-color:rgba(var(--review-rgb),.4) transparent; }
+body.review-open .i-rv-nearby-song { border-radius:5px; background:color-mix(in srgb,var(--dot) 7%,transparent); }
+body.review-open .i-rv-nearby-song.current { background:color-mix(in srgb,var(--dot) 22%,transparent); }
+body.review-open[data-review-theme="pv"] .i-rv-nearby-song.current { color:#e5dfe8; }
+body.review-open .i-rv-header { display:grid; grid-template-columns:minmax(0,1fr) minmax(270px,30%); gap:18px; flex-shrink:0; min-height:0; max-height:clamp(210px,31vh,320px); padding:18px 22px 12px; }
+body.review-open .i-rv-header > .i-rv-side { grid-column:2; grid-row:1; position:static; display:flex; flex-direction:column; gap:10px; min-width:0; min-height:0; margin:0; padding:10px 12px; max-width:none; overflow:auto; overscroll-behavior:contain; background:#0002; box-shadow:none; backdrop-filter:none; scrollbar-width:thin; scrollbar-color:rgba(var(--review-rgb),.4) transparent; }
+body.review-open .i-rv-queue-line { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; margin:0; padding:0; border:0; }
+body.review-open .i-rv-queue-line h2 { font-size:13px; margin:0; }
+body.review-open .i-rv-queue-line > .i-rv-nav { display:contents; }
+body.review-open .i-rv-queue-line .i-rv-more-sets { grid-column:2; grid-row:1; }
+body.review-open .i-rv-queue-line .i-rv-artists { grid-column:1/-1; }
+body.review-open .i-rv-more-sets > summary { min-height:28px; padding:5px 8px; font-size:10px; background:#ffffff05; }
+body.review-open .i-rv-more-sets[open] > summary { color:var(--review-accent); border-color:rgba(var(--review-rgb),.4); }
+body.review-open .i-rv-more-sets .i-rv-scopes button.on { background:var(--review-accent) !important; }
+body.review-open .i-rv-page .i-rv-nav .i-rv-artists { display:flex; gap:4px; flex-wrap:wrap; }
+body.review-open .i-rv-page .i-rv-nav .i-rv-artists button { padding:0 6px; height:28px; font-size:10px; border-radius:5px; background:#ffffff05; }
+body.review-open .i-rv-page .i-rv-nav .i-rv-artists button.on { background:var(--review-accent); border-color:var(--review-accent); color:#101015; }
+body.review-open .i-rv-side .i-rv-card { background:none; border:0; padding:0; border-radius:0; }
+body.review-open .i-rv-card-head { flex-wrap:wrap; gap:6px; }
+body.review-open .i-rv-side #reviewStatsCard { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 14px; padding:8px 10px; }
+body.review-open .i-rv-side #reviewStatsCard .i-rv-card-head { grid-column:1/-1; flex-direction:row; align-items:baseline; gap:6px; }
+body.review-open .i-rv-side #reviewStatsCard .i-rv-card-head :is(h3,span) { font-size:9px; }
+body.review-open .i-rv-side .i-rv-stat { min-width:0; margin:0; padding:3px 0; gap:4px; }
+body.review-open .i-rv-side .i-rv-stat .top { flex-wrap:wrap; gap:3px; font-size:11px; }
+body.review-open .i-rv-side .i-rv-stat .top small { font-size:9px; }
+body.review-open .i-rv-side .i-rv-more-sets .i-rv-scopes { position:static; margin-top:5px; box-shadow:none; }
+body.review-open .i-rv-main, body.review-open .i-rv.needs-review-focus .i-rv-main { gap:0; min-width:0; }
+body.review-open .i-rv-song { position:relative; grid-template-columns:clamp(110px,12vw,190px) minmax(0,1fr); gap:22px; min-height:0; padding:26px 0 0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(var(--review-rgb),.4) transparent; }
+body.review-open .i-rv-song .cover-thumb.cover-review { width:100%; height:auto; aspect-ratio:1; border-radius:9px; }
+body.review-open .i-rv-song .body { padding-top:8px; }
+body.review-open .i-rv-song h1 { font-size:clamp(30px,3.2vw,62px); line-height:1.06; font-weight:400; }
+body.review-open .i-rv-song .artist { font-size:11px; letter-spacing:.02em; }
+body.review-open .i-rv-artist { gap:8px; flex-wrap:wrap; }
+body.review-open .review-artist-choice { min-width:32px; height:29px; padding:0 7px; font-size:10px; }
+body.review-open .review-artist-confirm input { width:14px; height:14px; accent-color:var(--review-accent); }
+body.review-open .i-rv-song .i-rv-artist .review-artist-confirm { gap:5px; font-size:10px; }
+body.review-open .i-rv-song .review-undo-header { font-size:10px; }
+body.review-open .i-rv-card-layout { top:0; right:0; }
+body.review-open .i-rv-card-layout .i-seg { padding:2px; background:#0003; }
+body.review-open .i-rv-card-layout .i-seg button { font-size:10px; padding:4px 8px; }
+body.review-open .i-rv-card-layout .i-seg button[aria-pressed="true"] { color:var(--review-accent); background:rgba(var(--review-rgb),.12); }
+body.review-open .i-rv-player { margin:0 22px 12px; padding:8px 10px; gap:12px; border-radius:8px; background:#0003; border-color:#ffffff16; }
+body.review-open .i-rv-playbtn { width:38px; height:38px; background:var(--review-accent); color:#101015; box-shadow:0 0 18px rgba(var(--review-rgb),.16); }
+body.review-open .i-rv-player .review-volume { accent-color:var(--review-accent); width:64px; }
+body.review-open .i-rv-wave .review-wave i { background:rgba(var(--review-rgb),.45); }
+body.review-open .i-rv-wave .i-wave-played i { background:var(--review-accent); }
+body.review-open .i-rv-wave .review-wave::after { box-shadow:0 0 12px rgba(var(--review-rgb),.5); }
+body.review-open .i-rv-main > .i-rv-body-grid { display:flex; flex:1; min-height:100px; height:auto; padding:0 22px 10px; }
+body.review-open .i-rv-body-grid .i-rv-lyrics { width:100%; min-height:0; padding:16px 22px 12px; border-radius:8px; background:#0003; border-color:#ffffff16; }
+body.review-open .i-rv-body-grid .i-rv-lyrics h3 { color:var(--review-accent); font-size:9px; letter-spacing:.19em; margin-bottom:10px; }
+body.review-open .i-rv-body-grid .i-rv-lyrics-content { font-family:Georgia,'Times New Roman',serif; color:#f1eae3; scrollbar-color:rgba(var(--review-rgb),.4) transparent; }
+body.review-open .i-rv-body-grid .i-rv-lyrics-content .ln { font:400 clamp(17px,1.35vw,22px)/1.55 Georgia,'Times New Roman',serif; color:inherit; }
+body.review-open .i-rv-lyrics .gap { height:18px; }
+body.review-open .i-lyrics-copy { color:var(--review-accent); background:rgba(var(--review-panel),.96); border-color:rgba(var(--review-rgb),.32); width:27px; height:27px; }
+body.review-open .i-rv-style-panel { display:block; flex:none; min-height:0; margin:0 22px 10px; padding:0; border:1px solid #ffffff1b; border-radius:7px; background:#0003; }
+body.review-open .i-rv-style-panel > summary { display:flex; align-items:center; gap:12px; padding:10px 46px 10px 12px; cursor:pointer; list-style:none; min-height:38px; }
+body.review-open .i-rv-style-panel > summary::-webkit-details-marker { display:none; }
+body.review-open #reviewStyleHeading { flex:none; font-size:10px; font-weight:700; letter-spacing:.12em; color:var(--review-accent); }
+body.review-open .i-rv-style-excerpt { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; color:#bfb8c3; }
+body.review-open .i-rv-style-chevron { color:var(--review-accent); }
+body.review-open .i-rv-style-panel[open] .i-rv-style-chevron { transform:rotate(180deg); }
+body.review-open .i-rv-style-panel .i-rv-style-copy { top:5px; right:7px; }
+body.review-open .i-rv-style-content { height:clamp(70px,12vh,130px); padding:4px 14px 12px; }
+body.review-open .i-rv-style-content p { font-size:12px; line-height:1.65; }
+body.review-open .i-rv-actions.review-action-row { position:relative; flex:none; gap:8px; padding:0 22px 14px; border:0; background:none; }
+body.review-open .i-rv-actions .review-action-btn, body.review-open .i-rv-actions .standout-toggle { min-height:42px; font-size:12px; border-radius:6px; }
+body.review-open .i-rv-actions button::before { display:none; }
+body.review-open #reviewPanel :focus-visible { outline:2px solid var(--review-accent); outline-offset:3px; }
+body.review-open .i-rv-listmode, body.review-open .i-rv-wrap { padding:20px; border-radius:12px; background:rgba(var(--review-panel),.94); }
+@media(min-width:1001px) {
+  body.review-open .i-rv-left { display:flex; flex-direction:column; height:var(--review-card-height,auto); min-height:0; }
+  body.review-open .i-rv-left > :is(.i-rv-page-heading,.i-rv-primary-tabs) { flex-shrink:0; }
+  body.review-open .i-rv-left .i-rv-nearby { display:flex; flex-direction:column; flex:1; min-height:0; overflow:hidden; }
+  body.review-open .i-rv-left .i-rv-nearby > h3 { flex-shrink:0; }
+  body.review-open .i-rv-left .i-rv-nearby-scroll { flex:1; min-height:0; height:0; max-height:none; }
+}
+@media(min-width:1001px) and (max-width:1300px) {
+  body.review-open #reviewPanel.i-review { padding-inline:14px; }
+  body.review-open .i-rv-workspace { grid-template-columns:180px minmax(0,1fr); gap:12px; }
+  body.review-open .i-rv-header { grid-template-columns:minmax(0,1fr) 270px; padding-inline:16px; gap:14px; }
+  body.review-open .i-rv-song { grid-template-columns:100px minmax(0,1fr); gap:14px; }
+  body.review-open .i-rv-primary-tabs button { font-size:9px; padding-inline:5px; }
+}
+@media(min-width:1001px) and (max-height:800px) {
+  body.review-open .i-rv-header { max-height:190px; }
+  body.review-open .i-rv-header > .i-rv-side { padding-block:6px; }
+  body.review-open .i-rv-side #reviewStatsCard { padding-block:6px; }
+  body.review-open .i-rv-song { grid-template-columns:100px minmax(0,1fr); }
+  body.review-open .i-rv-song h1 { font-size:34px; }
+  body.review-open .i-rv-player { margin-bottom:8px; }
+  body.review-open .i-rv-style-content { height:55px; }
+}
+@media(max-width:1000px) {
+  body.review-open #reviewPanel.i-review { padding:12px; }
+  body.review-open .i-rv-workspace { display:flex; flex-direction:column; gap:12px; }
+  body.review-open .i-rv-left { display:contents; }
+  body.review-open .i-rv-header { grid-template-columns:minmax(0,1fr); max-height:none; gap:12px; padding:16px 22px 12px; }
+  body.review-open .i-rv-header > .i-rv-side { grid-column:1; grid-row:2; max-height:300px; }
+  body.review-open .i-rv-page-heading { width:100%; padding:10px; margin:0; background:rgba(var(--review-panel),.9); border-radius:8px; }
+  body.review-open .i-rv-primary-tabs { padding:0; }
+  body.review-open .i-rv-workspace > .i-rv { order:2; width:100%; }
+  body.review-open .i-rv-queue-line { width:100%; }
+  body.review-open .i-rv-queue-line, body.review-open .i-rv-queue-line > .i-rv-nav { flex-direction:row; flex-wrap:wrap; align-items:center; gap:8px; }
+  body.review-open .i-rv-queue-line h2 { font-size:11px; }
+  body.review-open .i-rv-left .i-rv-nearby { order:3; width:100%; padding:14px; background:rgba(var(--review-panel),.94); border-radius:8px; }
+  body.review-open .i-rv-nearby-scroll { height:490px; max-height:60vh; }
+  body.review-open .i-rv-main > .i-rv-body-grid { flex:none; height:clamp(240px,40vh,440px); }
+  body.review-open .i-rv-song { grid-template-columns:110px minmax(0,1fr); }
+}
+@media(max-width:600px) {
+  body.review-open #reviewPanel.i-review { padding:8px; }
+  body.review-open .i-rv-header { padding-inline:12px; }
+  body.review-open .i-rv-song { grid-template-columns:70px minmax(0,1fr); padding:34px 0 0; gap:12px; align-items:start; }
+  body.review-open .i-rv-song .body { padding:0; }
+  body.review-open .i-rv-song h1 { font-size:28px; }
+  body.review-open .i-rv-song .artist { font-size:10px; }
+  body.review-open .i-rv-artist { margin-left:-82px; padding-top:10px; }
+  body.review-open .i-rv-player { margin-inline:12px; gap:8px; }
+  body.review-open .i-rv-player .review-volume { width:45px; }
+  body.review-open .i-rv-vol { display:none; }
+  body.review-open .i-rv-main > .i-rv-body-grid { padding-inline:12px; }
+  body.review-open .i-rv-body-grid .i-rv-lyrics { padding:12px; }
+  body.review-open .i-rv-style-panel { margin-inline:12px; }
+  body.review-open .i-rv-actions.review-action-row { padding:0 12px 12px; gap:5px; }
+  body.review-open .i-rv-actions .review-action-btn, body.review-open .i-rv-actions .standout-toggle { min-width:0; flex:1; padding:8px 4px; font-size:11px; }
+}
